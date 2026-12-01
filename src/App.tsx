@@ -245,16 +245,17 @@ export default function Home() {
         b.s.score - a.s.score,
     );
 
-  async function changeStatus(s: string) {
-    if (!selected) return;
-    if (selected.demo) {
+  async function changeStatus(tender: Tender, s: string) {
+    if (tender.demo) {
       toast.info(
         "Для работы с реальными закупками добавьте текст через «Проверить закупку».",
       );
       return;
     }
-    const value = { ...selected, status: s };
-    if (await save("tender", value)) setSelected(value);
+    const value = { ...tender, status: s };
+    if (await save("tender", value)) {
+      setSelected(current => current?.id === tender.id ? value : current);
+    }
   }
   return (
     <div className="app">
@@ -474,9 +475,23 @@ export default function Home() {
                         )
                       : "—"}
                     </span>
-                    <button onClick={() => setSelected(t)}>
-                      Рассмотреть <ArrowUpRight size={17} />
-                    </button>
+                    <div className="tender-actions">
+                      {t.status !== "work" && (
+                        <button className="take-action" disabled={busy || !ready}
+                          onClick={() => void changeStatus(t, "work")}>
+                          Взять в работу
+                        </button>
+                      )}
+                      {t.status !== "rejected" && (
+                        <button className="reject-action" disabled={busy || !ready}
+                          onClick={() => void changeStatus(t, "rejected")}>
+                          Отклонить
+                        </button>
+                      )}
+                      <button onClick={() => setSelected(t)}>
+                        Рассмотреть <ArrowUpRight size={17} />
+                      </button>
+                    </div>
                   </div>
                 </article>
               ))}
@@ -714,7 +729,7 @@ export default function Home() {
                 <Pick
                   label="Изменить статус"
                   value={selected.status}
-                  onChange={changeStatus}
+                  onChange={s => void changeStatus(selected, s)}
                   items={Object.entries(statusNames)}
                 />
               </div>

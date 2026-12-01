@@ -367,8 +367,17 @@ p {
   font-size: 14px;
   color: #7c8799;
 }
-.tender-side button {
+.tender-actions {
   margin-top: auto;
+  display: grid;
+  gap: 7px;
+}
+.tender-side .take-action { color: #17684d; border-color: #a9cdbe; }
+.tender-side .reject-action { color: #a13236; border-color: #e0b3b5; }
+.tender-side .take-action:hover { background: #eaf5ee; }
+.tender-side .reject-action:hover { background: #fdf0ef; }
+.tender-side button:disabled { opacity: .55; cursor: wait; }
+.tender-side button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -684,7 +693,7 @@ textarea {
     padding: 16px 0 0;
     gap: 8px;
   }
-  .tender-side button {
+  .tender-actions {
     margin-top: 9px;
   }
   .tender-title {
